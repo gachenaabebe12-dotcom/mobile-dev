@@ -56,19 +56,18 @@ public class DatabaseHandler extends SQLiteOpenHelper {
 
     // code to get the single contact
     Contact getContact(int id) {
-        SQLiteDatabase db = this.getReadableDatabase();
-
-        Cursor cursor = db.query(TABLE_CONTACTS, new String[] { KEY_ID,
-                        KEY_NAME, KEY_PH_NO }, KEY_ID + "=?",
-                new String[] { String.valueOf(id) }, null, null, null, null);
-        if (cursor != null)
-            cursor.moveToFirst();
-
-        Contact contact = new Contact(Integer.parseInt(cursor.getString(0)),
-                cursor.getString(1), cursor.getString(2));
-        // return contact
-        return contact;
+    SQLiteDatabase db = this.getReadableDatabase();
+    Cursor cursor = db.query(TABLE_CONTACTS, new String[]{KEY_ID, KEY_NAME, KEY_PH_NO},
+            KEY_ID + "=?", new String[]{String.valueOf(id)}, null, null, null);
+    Contact contact = null;
+    if (cursor != null) {
+        if (cursor.moveToFirst()) {
+            contact = new Contact(cursor.getInt(0), cursor.getString(1), cursor.getString(2));
+        }
+        cursor.close();
     }
+    return contact;   // null if not found
+}
 
     // code to get all contacts in a list view
     public List<Contact> getAllContacts() {
@@ -132,12 +131,10 @@ public class DatabaseHandler extends SQLiteOpenHelper {
     }
     // Getting contacts Count
     public int getContactsCount() {
-        String countQuery = "SELECT  * FROM " + TABLE_CONTACTS;
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery(countQuery, null);
-        cursor.close();
-
-        // return count
-        return cursor.getCount();
-    }
+    SQLiteDatabase db = this.getReadableDatabase();
+    Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_CONTACTS, null);
+    int count = cursor.getCount();
+    cursor.close();
+    return count;
+}
 }

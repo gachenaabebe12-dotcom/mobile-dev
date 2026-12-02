@@ -9,11 +9,11 @@ import android.location.Geocoder;
 import android.location.Location;
 import android.location.LocationListener;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.example.database_2026.databinding.ActivityMapsBinding;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
@@ -25,19 +25,17 @@ import com.google.android.gms.maps.model.PointOfInterest;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 
 public class MapsActivity extends FragmentActivity implements OnMapReadyCallback, LocationListener, GoogleMap.OnPoiClickListener {
 
     private GoogleMap mMap;
-    private ActivityMapsBinding binding;
-    private UiSettings mUiSettings;
     private TextView text;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        binding = ActivityMapsBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
+        setContentView(R.layout.activity_maps);
 
         text = findViewById(R.id.textv);
 
@@ -50,9 +48,9 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
 
     @SuppressLint("MissingPermission")
     @Override
-    public void onMapReady(GoogleMap googleMap) {
+    public void onMapReady(@NonNull GoogleMap googleMap) {
         mMap = googleMap;
-        mUiSettings = mMap.getUiSettings();
+        UiSettings uiSettings = mMap.getUiSettings();
 
         LatLng jimma = new LatLng(7.6736450324877294, 36.83693743308046);
         mMap.addMarker(new MarkerOptions().position(jimma).title("Marker in Jimma"));
@@ -63,57 +61,61 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         mMap.setIndoorEnabled(true);
         mMap.setOnPoiClickListener(this);
 
-        mUiSettings.setIndoorLevelPickerEnabled(true);
-        mUiSettings.setCompassEnabled(true);
-        mUiSettings.setZoomControlsEnabled(true);
+        uiSettings.setIndoorLevelPickerEnabled(true);
+        uiSettings.setCompassEnabled(true);
+        uiSettings.setZoomControlsEnabled(true);
     }
 
     @Override
     public void onLocationChanged(@NonNull Location location) {
         if (text != null) {
-            text.setText("lat: " + location.getLatitude() + " long: " + location.getLongitude());
+            text.setText(getString(R.string.location_format, location.getLatitude(), location.getLongitude()));
         }
     }
 
+    @SuppressWarnings("unused")
     public void searchLocation(View view) {
-        String searchText = "jimma";
+        searchForLocation("jimma");
+    }
 
+    public void searchForLocation(String searchText) {
         if (searchText == null || searchText.trim().isEmpty()) {
-            Toast.makeText(this, "Please enter a location", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.please_enter_location, Toast.LENGTH_SHORT).show();
             return;
         }
 
         try {
             Geocoder geocoder = new Geocoder(this);
+            @SuppressWarnings("deprecation")
             List<Address> addressList = geocoder.getFromLocationName(searchText, 1);
 
             if (addressList == null || addressList.isEmpty()) {
-                Toast.makeText(this, "Location not found", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.location_not_found, Toast.LENGTH_SHORT).show();
                 return;
             }
 
             Address address = addressList.get(0);
             LatLng latLng = new LatLng(address.getLatitude(), address.getLongitude());
-            mMap.addMarker(new MarkerOptions().position(latLng).title(searchText));
-            mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 12f));
-            Toast.makeText(getApplicationContext(),
-                    address.getLatitude() + " " + address.getLongitude(),
-                    Toast.LENGTH_LONG).show();
+            if (mMap != null) {
+                mMap.addMarker(new MarkerOptions().position(latLng).title(searchText));
+                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 12f));
+            }
+            String coords = String.format(Locale.getDefault(), "%f %f", address.getLatitude(), address.getLongitude());
+            Toast.makeText(getApplicationContext(), coords, Toast.LENGTH_LONG).show();
         } catch (IOException e) {
-            e.printStackTrace();
-            Toast.makeText(this, "Unable to find location", Toast.LENGTH_SHORT).show();
+            Log.e("MapsActivity", "Error finding location", e);
+            Toast.makeText(this, R.string.unable_to_find_location, Toast.LENGTH_SHORT).show();
         }
     }
 
     @Override
-    public void onPoiClick(PointOfInterest poi) {
-        Toast.makeText(getApplicationContext(), "Clicked: " +
-                        poi.name + "\nPlace ID:" + poi.placeId +
-                        "\nLatitude:" + poi.latLng.latitude +
-                        " Longitude:" + poi.latLng.longitude,
-                Toast.LENGTH_SHORT).show();
+    public void onPoiClick(@NonNull PointOfInterest poi) {
+        String poiInfo = String.format(Locale.getDefault(),
+                "Clicked: %s\nPlace ID: %s\nLatitude: %f Longitude: %f",
+                poi.name, poi.placeId, poi.latLng.latitude, poi.latLng.longitude);
+        Toast.makeText(getApplicationContext(), poiInfo, Toast.LENGTH_SHORT).show();
         if (text != null) {
-            text.setText(String.valueOf(poi.latLng.latitude));
+            text.setText(String.format(Locale.getDefault(), "%f", poi.latLng.latitude));
         }
     }
 }

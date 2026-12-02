@@ -1,5 +1,7 @@
 package com.example.mobapp;
 
+import com.example.database_2026.R;
+
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -22,9 +24,9 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState ) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-       ftxt = (TextView) findViewById(R.id.txtview);
-       name_edit1 = (EditText) findViewById(R.id.fname_edit);
-       bt1 = (Button) findViewById(R.id.bsave);
+       ftxt = (TextView) findViewById(R.id.textv);
+       name_edit1 = (EditText) findViewById(R.id.name);
+       bt1 = (Button) findViewById(R.id.save);
 
        bt1.setOnClickListener(new View.OnClickListener() {
            @Override
