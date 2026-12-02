@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">database_2026</string>
+    <string name="location_format">lat: %1$f long: %2$f</string>
+    <string name="please_enter_location">Please enter a location</string>
+    <string name="location_not_found">Location not found</string>
+    <string name="unable_to_find_location">Unable to find location</string>
+</resources>
